@@ -21,6 +21,9 @@ const track = new Track();
 const player = new Player(1000, 1000); // Start somewhere on the big map
 const mode7 = new Mode7(GAME_WIDTH, GAME_HEIGHT);
 
+const fontImage = new Image();
+fontImage.src = 'assets/sprites/nums/speedometer.png';
+
 // Scaling logic
 function resize() {
   const scaleX = window.innerWidth / GAME_WIDTH;
@@ -77,7 +80,85 @@ function draw() {
   // 3. Draw Player Car (Sprite)
   // The car is always centered horizontally, and near the bottom vertically.
   player.draw(ctx, GAME_WIDTH / 2, GAME_HEIGHT - 60);
+
+  // 4. Draw Speedometer
+  drawSpeedometer(Math.abs(Math.floor(player.speed)));
 }
 
 // Start
 requestAnimationFrame(gameLoop);
+
+function drawSpeedometer(speed) {
+  if (!fontImage.complete) return;
+
+  // New Sprite details: 18x32
+  const digitWidth = 18;
+  const digitHeight = 32;
+
+  // Box Layout
+  const boxX = GAME_WIDTH - 120;
+  const boxY = 10;
+  const boxW = 110;
+  const boxH = 50;
+
+  // Draw Futuristic Box
+  ctx.save();
+  ctx.fillStyle = "rgba(0, 50, 100, 0.5)";
+  ctx.strokeStyle = "#0ff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  // Simple shape with cut corner
+  ctx.moveTo(boxX, boxY);
+  ctx.lineTo(boxX + boxW, boxY);
+  ctx.lineTo(boxX + boxW, boxY + boxH - 10);
+  ctx.lineTo(boxX + boxW - 10, boxY + boxH);
+  ctx.lineTo(boxX, boxY + boxH);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Clamp speed to 999
+  if (speed > 999) speed = 999;
+
+  // Format string: "  0" or " 10" or "100"
+  let str = speed.toString();
+  while (str.length < 3) str = " " + str;
+
+  // Draw Numbers
+  const startX = boxX + 10; // Padding inside box
+  const numY = boxY + 10; // Vertical padding
+
+  for (let i = 0; i < 3; i++) {
+    const char = str[i];
+    let frameIndex = 0; // Default to Blank (Frame 0)
+
+    if (char !== " ") {
+      const digit = parseInt(char);
+      if (!isNaN(digit)) {
+        frameIndex = digit + 1; // 0 is Frame 1, 9 is Frame 10
+      }
+    }
+
+    ctx.drawImage(
+      fontImage,
+      frameIndex * digitWidth, 0, digitWidth, digitHeight,
+      startX + (i * (digitWidth + 2)), numY, digitWidth, digitHeight
+    );
+  }
+
+  // Draw "km/h" labels
+  // k=11, m=12, /=13, h=14
+  // We'll draw them smaller or fit them?
+  // Let's draw them at 0.6 scale to fit nicely next to numbers
+  const unitX = startX + (3 * (digitWidth + 2)) + 5;
+  const unitIndices = [11, 12, 13, 14];
+
+  for (let i = 0; i < unitIndices.length; i++) {
+    ctx.drawImage(
+      fontImage,
+      unitIndices[i] * digitWidth, 0, digitWidth, digitHeight,
+      unitX + (i * 10), numY + 12, digitWidth * 0.6, digitHeight * 0.6
+    );
+  }
+}
