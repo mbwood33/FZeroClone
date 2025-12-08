@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>F-Zero Clone</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
     <div id="game-container">
-        <!-- Scale 256x224 (SNES resolution) up by 3x -->
-        <canvas id="game-canvas" width="512" height="448"></canvas>
+        <!-- Scale 640x360 (Virtual resolution) -->
+        <canvas id="game-canvas" width="640" height="360"></canvas>
         <div id="ui-layer">
             <div id="debug-info"></div>
         </div>
     </div>
     <script type="module" src="src/main.js"></script>
 </body>
+
 </html>

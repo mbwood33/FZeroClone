@@ -12,13 +12,30 @@ const debugEl = document.getElementById('debug-info');
 // For Mode 7 performance, let's render to a smaller offscreen buffer or just render directly.
 // Let's render directly to 512x448 for sharpness, but keep logic scaled.
 
-const GAME_WIDTH = 512;
-const GAME_HEIGHT = 448;
+// Virtual resolution
+const GAME_WIDTH = 640;
+const GAME_HEIGHT = 360;
 
 const input = new Input();
 const track = new Track();
 const player = new Player(1000, 1000); // Start somewhere on the big map
 const mode7 = new Mode7(GAME_WIDTH, GAME_HEIGHT);
+
+// Scaling logic
+function resize() {
+  const scaleX = window.innerWidth / GAME_WIDTH;
+  const scaleY = window.innerHeight / GAME_HEIGHT;
+  const scale = Math.floor(Math.min(scaleX, scaleY));
+
+  // Ensure at least 1x scale
+  const finalScale = Math.max(1, scale);
+
+  canvas.style.width = `${GAME_WIDTH * finalScale}px`;
+  canvas.style.height = `${GAME_HEIGHT * finalScale}px`;
+}
+
+window.addEventListener('resize', resize);
+resize(); // Initial call
 
 let lastTime = 0;
 

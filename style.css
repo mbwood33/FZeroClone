@@ -12,13 +12,19 @@ body {
 
 #game-container {
     position: relative;
-    border: 2px solid #444;
-    box-shadow: 0 0 20px rgba(0,0,0,0.8);
+    /* border: 2px solid #444; */
+    /* Border removed to blend better with full window scaling */
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+    display: flex;
+    /* Ensure canvas stays centered if container limits it */
+    justify-content: center;
+    align-items: center;
 }
 
 canvas {
     display: block;
-    image-rendering: pixelated; /* Essential for retro look */
+    image-rendering: pixelated;
+    /* Essential for retro look */
 }
 
 #ui-layer {
