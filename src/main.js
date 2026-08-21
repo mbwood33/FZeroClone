@@ -118,8 +118,8 @@ function drawSpeedometer(speed) {
   ctx.stroke();
   ctx.restore();
 
-  // Clamp speed to 999
-  if (speed > 999) speed = 999;
+  // Clamp to the vehicle's configured top speed.
+  if (speed > player.maxSpeed) speed = player.maxSpeed;
 
   // Format string: "  0" or " 10" or "100"
   let str = speed.toString();
@@ -143,7 +143,7 @@ function drawSpeedometer(speed) {
     ctx.drawImage(
       fontImage,
       frameIndex * digitWidth, 0, digitWidth, digitHeight,
-      startX + (i * (digitWidth + 2)), numY, digitWidth, digitHeight
+      startX + (i * digitWidth), numY, digitWidth, digitHeight
     );
   }
 
@@ -151,14 +151,17 @@ function drawSpeedometer(speed) {
   // k=11, m=12, /=13, h=14
   // We'll draw them smaller or fit them?
   // Let's draw them at 0.6 scale to fit nicely next to numbers
-  const unitX = startX + (3 * (digitWidth + 2)) + 5;
+  const unitScale = 0.6;
+  const unitWidth = digitWidth * unitScale;
+  const unitHeight = digitHeight * unitScale;
+  const unitX = startX + (3 * digitWidth);
   const unitIndices = [11, 12, 13, 14];
 
   for (let i = 0; i < unitIndices.length; i++) {
     ctx.drawImage(
       fontImage,
       unitIndices[i] * digitWidth, 0, digitWidth, digitHeight,
-      unitX + (i * 10), numY + 12, digitWidth * 0.6, digitHeight * 0.6
+      unitX + (i * unitWidth), numY + 12, unitWidth, unitHeight
     );
   }
 }
