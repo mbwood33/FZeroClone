@@ -4,10 +4,15 @@ export class Player {
         this.y = y;
         this.angle = -Math.PI / 2; // Face Up
         this.speed = 0;
-        this.maxSpeed = 200; // Pixels per second? Adjust for feel
+        this.maxSpeed = 500; // Displayed speed in km/h
+        this.limiterReleaseSpeed = 485;
+        this.limiterActive = false;
         this.turnSpeed = 2.5;
-        this.accel = 100;
+        this.accel = 140;
+        this.brakeDecel = 280;
+        this.limiterDecel = 110;
         this.friction = 50;
+        this.worldSpeedMultiplier = 2.5;
 
         this.sprite = new Image();
         this.sprite.src = 'assets/sprites/cars/car.png';
@@ -39,15 +44,31 @@ export class Player {
             }
         }
 
-        if (input.isDown('ArrowUp') || input.isDown('KeyW')) {
+        const throttleDown = input.isDown('ArrowUp') || input.isDown('KeyW');
+        const brakeDown = input.isDown('ArrowDown') || input.isDown('KeyS');
+
+        // Braking takes priority over the throttle and never puts the craft in reverse.
+        if (brakeDown) {
+            this.speed = Math.max(0, this.speed - this.brakeDecel * dt);
+            this.limiterActive = false;
+        } else if (this.limiterActive) {
+            // Simulate a hard electronic limiter: briefly cut power, bleed off a
+            // little speed, then allow the held throttle to pull again.
+            this.speed = Math.max(0, this.speed - this.limiterDecel * dt);
+
+            if (this.speed <= this.limiterReleaseSpeed) {
+                this.limiterActive = false;
+            }
+        } else if (throttleDown) {
             this.speed += this.accel * dt;
-        } else if (input.isDown('ArrowDown') || input.isDown('KeyS')) {
-            this.speed -= this.accel * dt;
+
+            if (this.speed >= this.maxSpeed) {
+                this.speed = this.maxSpeed;
+                this.limiterActive = true;
+            }
         } else {
             // Friction
-            if (this.speed > 0) this.speed -= this.friction * dt;
-            if (this.speed < 0) this.speed += this.friction * dt;
-            if (Math.abs(this.speed) < 1) this.speed = 0;
+            this.speed = Math.max(0, this.speed - this.friction * dt);
         }
 
         if (input.isDown('ArrowLeft') || input.isDown('KeyA')) {
@@ -57,9 +78,11 @@ export class Player {
             this.angle += this.turnSpeed * dt;
         }
 
-        // Move vector
-        this.x += Math.cos(this.angle) * this.speed * dt;
-        this.y += Math.sin(this.angle) * this.speed * dt;
+        // Keep the HUD value readable as km/h while exaggerating world motion
+        // enough to sell the sensation of speed in the short track texture.
+        const worldSpeed = this.speed * this.worldSpeedMultiplier;
+        this.x += Math.cos(this.angle) * worldSpeed * dt;
+        this.y += Math.sin(this.angle) * worldSpeed * dt;
     }
 
     draw(ctx, screenX, screenY) {
